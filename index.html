@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowTrack · Professional Todo App</title>
+    <style>
+      /* ===== MODERN FIGMA-INSPIRED RESET ===== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      body {
+        background: #f6f5f2; /* warm off-white base — calm, not plain */
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      /* main card — like a polished Figma frame */
+      .app-card {
+        max-width: 880px;
+        width: 100%;
+        background: #ffffff;
+        border-radius: 2rem;
+        box-shadow:
+          0 20px 35px -8px rgba(0, 0, 0, 0.07),
+          0 8px 18px -6px rgba(0, 0, 0, 0.05),
+          inset 0 1px 0 #ffffff80; /* subtle inner light */
+        padding: 2.2rem 2rem;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(226, 232, 240, 0.4);
+      }
+
+      /* ===== COLOR PALETTE (modern / Figma-like) ===== 
+           60-30-10 rule : #F9FAFB bg, #1E2B3A text, #4F46E5 accent + #D94A3D warm alert */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2.2rem;
+      }
+
+      .title-section h1 {
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #1e2b3a 0%, #2d3f54 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .title-section p {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-top: 0.2rem;
+        font-weight: 400;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .stats-badge {
+        background: #eef2ff; /* soft indigo */
+        color: #4f46e5;
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 550;
+        border: 1px solid #e0e7ff;
+      }
+
+      /* progress summary */
+      .progress-summary {
+        background: #f8fafc;
+        padding: 1.4rem 1.5rem;
+        border-radius: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        border: 1px solid #edf2f7;
+      }
+
+      .progress-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .progress-ring {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: conic-gradient(#4f46e5 0deg, #e2e8f0 0deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e2e8f0; /* fallback */
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .progress-ring span {
+        background: white;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #1e293b;
+        box-shadow: inset 0 2px 4px #00000008;
+      }
+
+      .stats-detail {
+        display: flex;
+        gap: 2rem;
+      }
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .stat-value {
+        font-weight: 650;
+        font-size: 1.6rem;
+        color: #1e2b3a;
+        line-height: 1.2;
+      }
+
+      .stat-value small {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: #94a3b8;
+        margin-left: 0.2rem;
+      }
+
+      /* add task row — clean, Figma-style input group */
+      .add-task {
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 2.3rem;
+        flex-wrap: wrap;
+      }
+
+      .input-wrapper {
+        flex: 1;
+        display: flex;
+        background: #ffffff;
+        border: 1.5px solid #e9edf2;
+        border-radius: 60px;
+        padding: 0.1rem 0.1rem 0.1rem 1.5rem;
+        transition: all 0.15s;
+        box-shadow: 0 2px 6px #00000004;
+        align-items: center;
+      }
+      .input-wrapper:focus-within {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 4px #eef2ff;
+      }
+
+      .input-wrapper input {
+        width: 100%;
+        padding: 0.9rem 0.5rem 0.9rem 0;
+        border: none;
+        background: transparent;
+        font-size: 1rem;
+        color: #1e2b3a;
+        outline: none;
+      }
+
+      .input-wrapper input::placeholder {
+        color: #a0aec0;
+        font-weight: 350;
+      }
+
+      .input-wrapper button {
+        background: #4f46e5;
+        border: none;
+        color: white;
+        font-weight: 500;
+        padding: 0.7rem 1.7rem;
+        border-radius: 40px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition:
+          background 0.1s,
+          transform 0.1s;
+        white-space: nowrap;
+        border: 1px solid #3b34c5;
+        box-shadow: 0 4px 10px -3px #4f46e580;
+        letter-spacing: 0.01em;
+      }
+
+      .input-wrapper button:hover {
+        background: #4338ca;
+        transform: scale(0.98);
+      }
+
+      /* category filter chips */
+      .filter-row {
+        display: flex;
+        gap: 0.7rem;
+        margin-bottom: 1.8rem;
+        flex-wrap: wrap;
+      }
+
+      .filter-chip {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 470;
+        cursor: pointer;
+        transition: all 0.15s;
+        box-shadow: 0 1px 3px #00000008;
+      }
+
+      .filter-chip.active {
+        background: #1e2b3a;
+        border-color: #1e2b3a;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 8px 14px -8px #1e2b3a80;
+      }
+
+      .filter-chip:hover:not(.active) {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+      }
+
+      /* task list — elegant spacing */
+      .task-list {
+        list-style: none;
+        margin-top: 0.5rem;
+        max-height: 380px;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+      }
+
+      /* custom scroll (figma thin style) */
+      .task-list::-webkit-scrollbar {
+        width: 5px;
+      }
+      .task-list::-webkit-scrollbar-track {
+        background: #f1f1f5;
+        border-radius: 10px;
+      }
+      .task-list::-webkit-scrollbar-thumb {
+        background: #cbcfd5;
+        border-radius: 10px;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0.2rem 1rem 0.8rem;
+        background: #ffffff;
+        border-radius: 16px;
+        margin-bottom: 0.5rem;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      }
+      .task-item:hover {
+        border-color: #e9eff6;
+        background: #fdfeff;
+        box-shadow: 0 6px 14px #00000008;
+      }
+
+      .task-check {
+        margin-right: 1rem;
+      }
+
+      .task-check input[type="checkbox"] {
+        width: 1.3rem;
+        height: 1.3rem;
+        accent-color: #4f46e5;
+        border-radius: 6px;
+        border: 1.5px solid #c7d2e0;
+        cursor: pointer;
+      }
+
+      .task-content {
+        flex: 1;
+        font-size: 1.03rem;
+        color: #1e293b;
+        font-weight: 470;
+        word-break: break-word;
+        padding-right: 1rem;
+      }
+
+      .task-category {
+        font-size: 0.75rem;
+        padding: 0.3rem 1rem;
+        border-radius: 30px;
+        font-weight: 550;
+        letter-spacing: 0.01em;
+        background: #f1f4f9;
+        color: #334155;
+        text-transform: capitalize;
+        margin-right: 0.8rem;
+        border: 1px solid #e2e8f0;
+      }
+
+      /* category colors (soft, not loud) */
+      .task-category.work {
+        background: #e8edff;
+        color: #283593;
+        border-color: #c9d3ff;
+      }
+      .task-category.personal {
+        background: #e6f9f0;
+        color: #0b5e42;
+        border-color: #bbe9d9;
+      }
+      .task-category.ideas {
+        background: #fff1e6;
+        color: #a1560e;
+        border-color: #ffd8bf;
+      }
+      .task-category.urgent {
+        background: #ffeded;
+        color: #b82f2f;
+        border-color: #fcc8c8;
+      }
+
+      .delete-task {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.2rem 0.8rem;
+        border-radius: 30px;
+        transition: all 0.1s;
+        font-weight: 250;
+      }
+      .delete-task:hover {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      .task-item.completed .task-content {
+        text-decoration: line-through;
+        color: #a0b3c9;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        background: #f9f9fc;
+        border-radius: 30px;
+        color: #6b7a90;
+        font-size: 0.98rem;
+        border: 1px dashed #dce3ec;
+        margin-top: 1rem;
+      }
+
+      .footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1.3rem;
+        padding-top: 1rem;
+        border-top: 1px solid #edf2f7;
+      }
+
+      .clear-btn {
+        background: none;
+        border: 1px solid #e4eaf2;
+        color: #5f6c84;
+        padding: 0.5rem 1.6rem;
+        border-radius: 40px;
+        font-weight: 470;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.1s;
+      }
+      .clear-btn:hover {
+        background: #fee2e2;
+        border-color: #fecaca;
+        color: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-card" id="todoApp">
+      <!-- header -->
+      <div class="header">
+        <div class="title-section">
+          <h1>flowtrack</h1>
+          <p>✦ organize · focus · flow</p>
+        </div>
+        <div class="stats-badge" id="taskCounterHeader">0 tasks</div>
+      </div>
+
+      <!-- dynamic progress summary -->
+      <div class="progress-summary">
+        <div class="progress-left">
+          <div
+            class="progress-ring"
+            id="progressRing"
+            style="background: conic-gradient(#4f46e5 0deg, #e2e8f0 0deg)"
+          >
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="stats-detail">
+            <div class="stat-item">
+              <span class="stat-label">completed</span>
+              <span class="stat-value" id="completedCount">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">total</span>
+              <span class="stat-value" id="totalCount">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="filter-row" style="margin-bottom: 0">
+          <!-- filter chips will be populated by js, but we keep a container -->
+          <div
+            id="filterContainer"
+            style="display: flex; gap: 0.5rem; flex-wrap: wrap"
+          ></div>
+        </div>
+      </div>
+
+      <!-- add task -->
+      <div class="add-task">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="taskInput"
+            placeholder="Write a task..."
+            autocomplete="off"
+          />
+          <button id="addTaskBtn">Add</button>
+        </div>
+      </div>
+
+      <!-- task list -->
+      <ul class="task-list" id="taskListContainer">
+        <!-- dynamic items injected -->
+      </ul>
+
+      <!-- footer -->
+      <div class="footer-actions">
+        <button class="clear-btn" id="clearCompletedBtn">
+          ✓ Clear completed
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ---- professional todo state ----
+        let tasks = [];
+
+        // unique categories for filter
+        let categories = ["all", "work", "personal", "ideas", "urgent"];
+        let activeFilter = "all";
+
+        // DOM elements
+        const taskListEl = document.getElementById("taskListContainer");
+        const taskInput = document.getElementById("taskInput");
+        const addBtn = document.getElementById("addTaskBtn");
+        const counterHeader = document.getElementById("taskCounterHeader");
+        const completedSpan = document.getElementById("completedCount");
+        const totalSpan = document.getElementById("totalCount");
+        const progressRing = document.getElementById("progressRing");
+        const progressPercent = document.getElementById("progressPercent");
+        const filterContainer = document.getElementById("filterContainer");
+        const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+        // ---- load from localStorage ----
+        function loadTasks() {
+          const stored = localStorage.getItem("flowtrack_tasks");
+          if (stored) {
+            try {
+              tasks = JSON.parse(stored);
+            } catch (e) {
+              tasks = [];
+            }
+          } else {
+            // demo seed tasks (professional & varied)
+            tasks = [
+              {
+                id: "1",
+                text: "Design system review",
+                completed: false,
+                category: "work",
+              },
+              {
+                id: "2",
+                text: "Morning meditation",
+                completed: true,
+                category: "personal",
+              },
+              {
+                id: "3",
+                text: "Sketch wireframe for dashboard",
+                completed: false,
+                category: "ideas",
+              },
+              {
+                id: "4",
+                text: "Fix login bug",
+                completed: false,
+                category: "urgent",
+              },
+              {
+                id: "5",
+                text: "Team sync prep",
+                completed: false,
+                category: "work",
+              },
+            ];
+          }
+          // ensure every task has category (default work if missing)
+          tasks = tasks.map((t) => ({ ...t, category: t.category || "work" }));
+          renderAll();
+        }
+
+        // save to localStorage
+        function saveTasks() {
+          localStorage.setItem("flowtrack_tasks", JSON.stringify(tasks));
+        }
+
+        // ---- core rendering ----
+        function renderAll() {
+          renderFilterChips();
+          renderTaskList();
+          updateStats();
+        }
+
+        function renderFilterChips() {
+          let html = "";
+          categories.forEach((cat) => {
+            const activeClass = activeFilter === cat ? "active" : "";
+            const displayName = cat === "all" ? "all" : cat;
+            html += `<button class="filter-chip ${activeClass}" data-filter="${cat}">${displayName}</button>`;
+          });
+          filterContainer.innerHTML = html;
+
+          // attach filter events
+          document.querySelectorAll(".filter-chip").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const filter = e.target.dataset.filter;
+              activeFilter = filter;
+              renderFilterChips(); // re-render chips to update active
+              renderTaskList(); // re-render list based on new filter
+            });
+          });
+        }
+
+        function renderTaskList() {
+          let filtered = tasks;
+          if (activeFilter !== "all") {
+            filtered = tasks.filter((t) => t.category === activeFilter);
+          }
+
+          if (filtered.length === 0) {
+            taskListEl.innerHTML = `<div class="empty-state">✧ no tasks · add one above ✧</div>`;
+            return;
+          }
+
+          let itemsHtml = "";
+          filtered.forEach((task) => {
+            const completedClass = task.completed ? "completed" : "";
+            // category class for styling
+            const catClass = task.category || "work";
+            const checkedAttr = task.completed ? "checked" : "";
+
+            itemsHtml += `
+                        <li class="task-item ${completedClass}" data-id="${task.id}">
+                            <div class="task-check">
+                                <input type="checkbox" ${checkedAttr} class="task-checkbox">
+                            </div>
+                            <span class="task-content">${escapeHtml(task.text)}</span>
+                            <span class="task-category ${catClass}">${task.category}</span>
+                            <button class="delete-task" aria-label="delete task">⌫</button>
+                        </li>
+                    `;
+          });
+
+          taskListEl.innerHTML = itemsHtml;
+
+          // attach per-item events (check + delete)
+          taskListEl.querySelectorAll(".task-item").forEach((item) => {
+            const id = item.dataset.id;
+            const checkbox = item.querySelector(".task-checkbox");
+            const deleteBtn = item.querySelector(".delete-task");
+
+            checkbox?.addEventListener("change", (e) => {
+              toggleTaskCompletion(id, e.target.checked);
+            });
+
+            deleteBtn?.addEventListener("click", () => {
+              deleteTaskById(id);
+            });
+          });
+        }
+
+        // tiny escape for safety
+        function escapeHtml(unsafe) {
+          return unsafe.replace(/[&<>"']/g, function (m) {
+            if (m === "&") return "&amp;";
+            if (m === "<") return "&lt;";
+            if (m === ">") return "&gt;";
+            if (m === '"') return "&quot;";
+            return "&#039;";
+          });
+        }
+
+        function toggleTaskCompletion(id, completed) {
+          const task = tasks.find((t) => t.id === id);
+          if (task) {
+            task.completed = completed;
+            saveTasks();
+            renderTaskList(); // only task list changes, preserve filter
+            updateStats();
+          }
+        }
+
+        function deleteTaskById(id) {
+          tasks = tasks.filter((t) => t.id !== id);
+          saveTasks();
+          renderAll(); // filter & list & stats
+        }
+
+        function updateStats() {
+          const total = tasks.length;
+          const completed = tasks.filter((t) => t.completed).length;
+          const percentage =
+            total === 0 ? 0 : Math.round((completed / total) * 100);
+
+          completedSpan.innerText = completed;
+          totalSpan.innerText = total;
+          counterHeader.innerText = `${total} task${total !== 1 ? "s" : ""}`;
+          progressPercent.innerText = `${percentage}%`;
+
+          // update ring conic-gradient
+          const angle = (percentage / 100) * 360;
+          progressRing.style.background = `conic-gradient(#4F46E5 ${angle}deg, #E2E8F0 ${angle}deg)`;
+        }
+
+        // ---- add new task ----
+        function addNewTask() {
+          const text = taskInput.value.trim();
+          if (!text) {
+            taskInput.style.borderColor = "#F56565";
+            setTimeout(() => (taskInput.style.borderColor = ""), 300);
+            return;
+          }
+
+          // optional: smart category detection (very simple)
+          let suggestedCategory = "work";
+          const lower = text.toLowerCase();
+          if (
+            lower.includes("call") ||
+            lower.includes("meet") ||
+            lower.includes("email")
+          )
+            suggestedCategory = "work";
+          else if (
+            lower.includes("idea") ||
+            lower.includes("think") ||
+            lower.includes("brain")
+          )
+            suggestedCategory = "ideas";
+          else if (
+            lower.includes("urgent") ||
+            lower.includes("asap") ||
+            lower.includes("bug")
+          )
+            suggestedCategory = "urgent";
+          else if (
+            lower.includes("home") ||
+            lower.includes("family") ||
+            lower.includes("meditate")
+          )
+            suggestedCategory = "personal";
+
+          const newTask = {
+            id: Date.now() + "-" + Math.random().toString(36).substr(2, 6),
+            text: text,
+            completed: false,
+            category: suggestedCategory,
+          };
+
+          tasks.push(newTask);
+          saveTasks();
+          taskInput.value = "";
+          // preserve filter? better reset to 'all' to see new task
+          activeFilter = "all";
+          renderAll();
+          taskInput.focus();
+        }
+
+        // clear completed tasks
+        function clearCompleted() {
+          tasks = tasks.filter((t) => !t.completed);
+          saveTasks();
+          renderAll();
+        }
+
+        // ---- event binding ----
+        addBtn.addEventListener("click", addNewTask);
+        taskInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addNewTask();
+          }
+        });
+
+        clearCompletedBtn.addEventListener("click", clearCompleted);
+
+        // initialize
+        loadTasks();
+
+        // optional: extra resize or idle handling
+      })();
+    </script>
+  </body>
+</html>
